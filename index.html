@@ -102,6 +102,13 @@
   .colonnes div span { position: absolute; top: -18px; width: 100%; text-align: center; font-size: .72rem; color: var(--doux); }
   .deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; }
 
+  /* quizz */
+  .quizz .enonce { font-size: 1.35rem; margin: 6px 0 14px; }
+  .qcm { display: grid; gap: 8px; } .qcm button { justify-content: flex-start; text-align: left; }
+  .qcm button.bon { border-color: var(--ok); color: var(--ok); opacity: 1; } .qcm button.mauvais { border-color: var(--ko); color: var(--ko); opacity: 1; }
+  .attendus { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; } .attendus li { padding: 4px 10px; border-left: 3px solid var(--bord); }
+  .attendus li.ok { border-left-color: var(--ok); }
+  kbd { font: .72rem ui-monospace, monospace; padding: 1px 5px; border: 1px solid var(--bord); border-radius: 4px; color: var(--doux); }
   #toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 20px); opacity: 0; transition: .2s; background: var(--texte); color: var(--fond); padding: 10px 18px; border-radius: 10px; z-index: 50; pointer-events: none; max-width: 90vw; }
   #toast.visible { opacity: 1; transform: translate(-50%, 0); }
   @media (max-width: 900px) {
@@ -119,6 +126,7 @@
   </a>
   <nav>
     <a href="#" data-nav="exercices">Exercices</a>
+    <a href="#quizz" data-nav="quizz">Quizz</a>
     <a href="#stats" data-nav="stats">Statistiques</a>
     <a href="#documents" data-nav="documents">Documents</a>
   </nav>
@@ -359,7 +367,7 @@ const docsOp = async (mode, fn) => { const base = await db(); return new Promise
 const listerDocs = () => docsOp("readonly", (s) => s.getAll());
 
 /* ---- Documentation protégée (GPS, TACL, méthodologies, GPI) : publiée chiffrée, déchiffrée ici avec le mot de passe ---- */
-let docsProteges = null;
+let docsProteges = null, quizzDonnees = null;
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 async function deverrouiller(mdp) {
   const f = await lireJson("data/docs.chiffre.json");
@@ -367,7 +375,8 @@ async function deverrouiller(mdp) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(mdp), "PBKDF2", false, ["deriveKey"]);
   const cle = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(f.sel), iterations: f.iterations, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
   const gz = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(f.iv) }, cle, b64(f.donnees)); // lève une erreur si le mot de passe est faux
-  docsProteges = JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+  const d = JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+  docsProteges = Array.isArray(d) ? d : d.fiches; quizzDonnees = d.quizz || null;
   try { sessionStorage.setItem("mdp-docs", mdp); } catch { /* stockage indisponible */ }
 }
 const sansAccent = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -700,15 +709,125 @@ async function stats() {
   vue.oninput = vue.onchange = vue.onclick = null;
 }
 
+/* ================= Quizz : tirage et corrigé instantanés dans le navigateur (sans Claude) ================= */
+const JEUX = {
+  em: ["Éléments matériels", "Une infraction tirée au hasard : donne ses éléments matériels."],
+  pv: ["Composition des PV", "Un PV du GPS tiré au hasard : restitue toute sa composition."],
+  art: ["Articles TACL / GPS", "Un article tiré au hasard : retrouve de quoi il s'agit."],
+};
+const melanger = (l) => { const c = [...l]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
+const motsCles = (s) => [...new Set(sansAccent(s).match(/[a-z0-9]{5,}/g) || [])];
+// Indicatif : un élément est « retrouvé » si la moitié de ses mots significatifs figurent dans la réponse
+const retrouve = (attendu, rep) => { const m = motsCles(attendu), r = sansAccent(rep); return m.length > 0 && m.filter((x) => r.includes(x)).length / m.length >= 0.5; };
+const RE_ART = /\bart(?:icles?|\.)\s+((?:[LRD]\.?\s?)?\d+(?:-\d+)*(?:,?\s+al\.\s*\d+)?)(?:\s+du\s+(?:CPP|CP|CJPM|Code pénal|Code de procédure pénale))?/gi;
+const pioches = {};
+const piocher = (jeu, n) => { const p = pioches[jeu] ||= []; if (!p.length) p.push(...melanger([...Array(n).keys()])); return p.pop(); };
+
+function questionArticle() {
+  const { tacl, gps } = quizzDonnees;
+  if (Math.random() < 0.5) {   // TACL : articles d'une case -> l'acte (ou le cadre pour la ligne « cadre légal »)
+    const cases = tacl.lignes.flatMap((l) => l.tous ? [[l, null, l.tous]] : tacl.cadres.filter((c) => l[c.id]).map((c) => [l, c, l[c.id]]));
+    const [l, c, val] = cases[piocher("tacl", cases.length)];
+    if (l.id === "cadre_legal") return { enonce: `Art. ${val} du CPP`, consigne: "Quel cadre d'enquête ?", bonne: c.libelle, source: "TACL",
+      choix: melanger([c.libelle, ...melanger(tacl.cadres.filter((x) => x !== c)).slice(0, 3).map((x) => x.libelle)]) };
+    const autres = melanger(tacl.lignes.filter((x) => x !== l && x.id !== "cadre_legal" && (x.tous || x[c?.id]) !== val)).slice(0, 3);
+    return { enonce: `Art. ${val}`, consigne: `${c ? c.libelle : "Tous cadres"} : de quel acte s'agit-il ?`, bonne: l.libelle, source: "TACL",
+      choix: melanger([l.libelle, ...autres.map((x) => x.libelle)]) };
+  }
+  // GPS : un article cité dans un modèle -> le modèle, avec la phrase en contexte
+  const cites = gps.flatMap((g) => (g.modele + "\n" + g.a_savoir).split("\n").flatMap((ligne) => [...ligne.matchAll(RE_ART)].map((m) => [g, m[0], m[1], ligne])));
+  const [g, art, num, ligne] = cites[piocher("gps", cites.length)];
+  const motif = new RegExp(`\\b${num.match(/[LRD]?\.?\s?\d+(?:-\d+)*/)[0].replace(/[.\s]/g, ".?")}(?![\\d-])`);
+  const autres = melanger(gps.filter((x) => !motif.test(x.modele + "\n" + x.a_savoir))).slice(0, 3);
+  return { enonce: art.replace(/^art(icle|\.)/i, "Art."), consigne: "Dans quel modèle du GPS cet article est-il cité ?", bonne: g.titre, source: "GPS",
+    choix: melanger([g.titre, ...autres.map((x) => x.titre)]), contexte: ligne };
+}
+
+async function quizz() {
+  if (!quizzDonnees) { const m = (() => { try { return sessionStorage.getItem("mdp-docs"); } catch { return null; } })(); if (m) await deverrouiller(m).catch(() => {}); }
+  let jeu = local.lire("quizz-jeu", "em"), q = null, revele = false, choisi = null, rep = "";
+  if (!JEUX[jeu]) jeu = "em";
+  const scores = local.lire("quizz-scores", {});
+  const noter = (r) => { const s = scores[jeu] ||= { ok: 0, partiel: 0, faux: 0 }; s[r]++; local.ecrire("quizz-scores", scores); };
+  const tirer = () => {
+    revele = false; choisi = null; rep = "";
+    if (jeu === "em") { const l = quizzDonnees.infractions; q = l[piocher("em", l.length)]; }
+    else if (jeu === "pv") { const l = quizzDonnees.gps.filter((g) => g.partie === "acte"); q = l[piocher("pv", l.length)]; }
+    else q = questionArticle();
+  };
+  const score = () => { const s = scores[jeu] || { ok: 0, partiel: 0, faux: 0 }, n = s.ok + s.partiel + s.faux;
+    return n ? `${n} réponse(s) · ✅ ${s.ok} · ⚠️ ${s.partiel} · ❌ ${s.faux}` : "Aucune réponse pour l'instant"; };
+  const liste = (items) => `<ul class="attendus">${items.map((x) => { const t = retrouve(x, rep); return `<li class="${t ? "ok" : ""}">${t ? "✓" : "·"} ${esc(x)}</li>`; }).join("")}</ul>`;
+  const auto = `<div class="ligne" style="margin-top:14px"><span class="doux">Ta note :</span>
+    <button data-note="ok">✅ Su <kbd>1</kbd></button><button data-note="partiel">⚠️ Partiel <kbd>2</kbd></button><button data-note="faux">❌ Raté <kbd>3</kbd></button></div>`;
+  const carteQuestion = () => {
+    if (jeu === "art") {
+      const juste = choisi != null && q.choix[choisi] === q.bonne;
+      return `<div class="doux"><span class="badge">${q.source}</span> ${esc(q.consigne)}</div><h2 class="enonce">${esc(q.enonce)}</h2>
+        <div class="qcm">${q.choix.map((c, i) => `<button data-choix="${i}" class="${choisi == null ? "" : c === q.bonne ? "bon" : i === choisi ? "mauvais" : ""}" ${choisi != null ? "disabled" : ""}><kbd>${i + 1}</kbd> ${esc(c)}</button>`).join("")}</div>
+        ${choisi == null ? "" : `${q.contexte ? `<div class="pre doux" style="margin-top:12px">${esc(q.contexte)}</div>` : ""}
+          <div class="ligne" style="margin-top:14px"><b class="${juste ? "ok" : "faux"}">${juste ? "Bonne réponse" : "Raté"}</b><span class="espace"></span><button class="prim" data-suivant>Suivant <kbd>Entrée</kbd></button></div>`}`;
+    }
+    const em = jeu === "em";
+    const attendus = em ? q.elements_materiels : q.modele.split("\n").map((l) => l.replace(/^[-–•]\s*/, "").trim()).filter((l) => l.length > 2);
+    return `<div class="doux">${em ? "Donne les éléments matériels (un par ligne)." : "Restitue la composition complète du PV : rubriques et contenu."}</div>
+      <h2 class="enonce">${esc(em ? q.libelle : q.titre)}</h2>
+      <textarea id="rep-quizz" rows="${em ? 5 : 12}" ${revele ? "readonly" : ""} placeholder="Ta réponse">${esc(rep)}</textarea>
+      ${revele ? `<h3 style="margin-top:16px">Réponse attendue <span class="doux">(✓ : retrouvé dans ta réponse, à titre indicatif)</span></h3>${liste(attendus)}
+        ${em ? `<details><summary>Qualification, élément légal et élément moral</summary><p>${esc(q.qualification)} · ${esc(q.element_legal)}</p><p>${esc(q.element_moral)}</p></details>`
+          : `<details><summary>À savoir</summary><div class="pre doux">${esc(q.a_savoir)}</div></details>`}${auto}`
+      : `<div class="ligne" style="margin-top:12px"><button class="prim" data-reveler>Voir la réponse <kbd>Ctrl+Entrée</kbd></button><button data-passer>Passer</button></div>`}`;
+  };
+  const rendre = () => {
+    if (!quizzDonnees) {
+      vue.innerHTML = `<h1>Quizz</h1><p class="sous-titre">Les quizz s'appuient sur le GPS, le TACL et le GPI : déverrouille la documentation.</p>
+        <section class="carte">${blocDeverrouillage()}</section>`;
+      vue.querySelector("#form-mdp").onsubmit = async (e) => {
+        e.preventDefault();
+        try { await deverrouiller(vue.querySelector("#mdp-docs").value); toast("Documentation déverrouillée"); tirer(); rendre(); } catch { toast("Mot de passe incorrect"); }
+      };
+      return;
+    }
+    vue.innerHTML = `<h1>Quizz</h1><p class="sous-titre">Corrigé immédiat : enchaîne les questions sans attendre.</p>
+      <div class="filtres" style="margin-bottom:16px">${Object.entries(JEUX).map(([k, [nom]]) => `<button data-jeu="${k}" class="${k === jeu ? "actif" : ""}">${nom}</button>`).join("")}</div>
+      <section class="carte quizz"><div class="ligne doux" style="margin-bottom:6px"><span>${JEUX[jeu][1]}</span><span class="espace"></span><span>${score()}</span></div>${carteQuestion()}</section>`;
+    if (!revele) vue.querySelector("#rep-quizz")?.focus();
+  };
+  const reveler = () => { rep = vue.querySelector("#rep-quizz")?.value || ""; revele = true; rendre(); };
+  const suivant = (note) => { if (note) noter(note); tirer(); rendre(); };
+  const choisir = (i) => { choisi = i; noter(q.choix[i] === q.bonne ? "ok" : "faux"); rendre(); };
+  vue.oninput = vue.onchange = null;
+  vue.onclick = (e) => {
+    const b = e.target.closest("button"); if (!b || !vue.contains(b)) return;
+    if (b.dataset.jeu) { jeu = b.dataset.jeu; local.ecrire("quizz-jeu", jeu); tirer(); rendre(); }
+    else if (b.hasAttribute("data-reveler")) reveler();
+    else if (b.hasAttribute("data-passer") || b.hasAttribute("data-suivant")) suivant();
+    else if (b.dataset.note) suivant(b.dataset.note);
+    else if (b.dataset.choix != null && choisi == null) choisir(+b.dataset.choix);
+  };
+  const clavier = (e) => {
+    if (!q || !quizzDonnees) return;
+    if (jeu === "art") {
+      if (choisi == null && /^[1-4]$/.test(e.key) && q.choix[+e.key - 1]) choisir(+e.key - 1);
+      else if (choisi != null && e.key === "Enter") { e.preventDefault(); suivant(); }
+    } else if (!revele && e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); reveler(); }
+    else if (revele && /^[1-3]$/.test(e.key)) suivant(["ok", "partiel", "faux"][+e.key - 1]);
+  };
+  document.addEventListener("keydown", clavier);
+  nettoyage = () => document.removeEventListener("keydown", clavier);
+  if (quizzDonnees) tirer();
+  rendre();
+}
+
 /* ================= Routeur ================= */
 let nettoyage = null;
 function routeur() {
   nettoyage?.(); nettoyage = null;
   const h = location.hash.slice(1);
-  const page = h === "stats" ? "stats" : h === "documents" ? "documents" : h ? "exercice" : "exercices";
+  const page = ["stats", "documents", "quizz"].includes(h) ? h : h ? "exercice" : "exercices";
   document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("actif", a.dataset.nav === page || (page === "exercice" && a.dataset.nav === "exercices")));
   window.scrollTo(0, 0);
-  ({ stats, documents, exercice: () => exercice(h), exercices: accueil })[page]();
+  ({ stats, documents, quizz, exercice: () => exercice(h), exercices: accueil })[page]();
 }
 window.onhashchange = routeur;
 routeur();

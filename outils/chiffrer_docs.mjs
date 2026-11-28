@@ -33,10 +33,19 @@ for (const [nom, fichier] of [["Méthodologie PP", "Méthodologie PP - 08_2026.p
   texte.split("\f").forEach((page, i) => ajouter(nom, `${nom} – page ${i + 1}`, page.replace(/[ \t]{3,}/g, "  ")));
 }
 
+// Données structurées de l'onglet Quizz (mêmes sources, chiffrées avec le reste)
+const vus = new Set();
+const quizz = {
+  infractions: json("gpi.json").flatMap((f) => f.infractions).filter((i) => i.elements_materiels?.length)
+    .filter((i) => { const k = i.libelle + JSON.stringify(i.elements_materiels); return !vus.has(k) && vus.add(k); })
+    .map(({ libelle, qualification, element_legal, elements_materiels, element_moral }) => ({ libelle, qualification, element_legal, elements_materiels, element_moral })),
+  gps: json("gps.json").map(({ id, partie, titre, modele, a_savoir }) => ({ id, partie, titre, modele, a_savoir })),
+  tacl,
+};
 const sel = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iterations = 250000;
 const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(mdp), "PBKDF2", false, ["deriveKey"]);
 const cle = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: sel, iterations, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
-const chiffre = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cle, gzipSync(Buffer.from(JSON.stringify(corpus))));
+const chiffre = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cle, gzipSync(Buffer.from(JSON.stringify({ fiches: corpus, quizz }))));
 const b64 = (x) => Buffer.from(x).toString("base64");
 writeFileSync(decodeURIComponent(RACINE) + "data/docs.chiffre.json", JSON.stringify({ format: "aes-256-gcm+pbkdf2-sha256+gzip", iterations, sel: b64(sel), iv: b64(iv), donnees: b64(chiffre) }));
-console.log(`${corpus.length} fiches chiffrées -> data/docs.chiffre.json`);
+console.log(`${corpus.length} fiches + ${quizz.infractions.length} infractions (quizz) chiffrées -> data/docs.chiffre.json`);
