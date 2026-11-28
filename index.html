@@ -745,6 +745,8 @@ function questionArticle() {
 
 async function quizz() {
   if (!quizzDonnees) { const m = (() => { try { return sessionStorage.getItem("mdp-docs"); } catch { return null; } })(); if (m) await deverrouiller(m).catch(() => {}); }
+  // Infractions ajoutées au GPI (rédigées d'après le Code pénal, publiques) : fusionnées une fois
+  if (quizzDonnees && !quizzDonnees.fusion) { quizzDonnees.infractions.push(...((await lireJson("data/quizz_infractions.json")) || [])); quizzDonnees.fusion = true; }
   let jeu = local.lire("quizz-jeu", "em"), q = null, revele = false, choisi = null, rep = "";
   if (!JEUX[jeu]) jeu = "em";
   const scores = local.lire("quizz-scores", {});
@@ -784,7 +786,7 @@ async function quizz() {
         <section class="carte">${blocDeverrouillage()}</section>`;
       vue.querySelector("#form-mdp").onsubmit = async (e) => {
         e.preventDefault();
-        try { await deverrouiller(vue.querySelector("#mdp-docs").value); toast("Documentation déverrouillée"); tirer(); rendre(); } catch { toast("Mot de passe incorrect"); }
+        try { await deverrouiller(vue.querySelector("#mdp-docs").value); toast("Documentation déverrouillée"); nettoyage?.(); quizz(); } catch { toast("Mot de passe incorrect"); }
       };
       return;
     }

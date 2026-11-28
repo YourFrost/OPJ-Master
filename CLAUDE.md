@@ -11,7 +11,7 @@ Entraînement aux épreuves de l'examen OPJ : **DPG / DPS** (recherche d'infract
 - `/supprimer <id>` retire un exercice du site (sujet, copie, correction, entrée de `index.json`).
 - Procédure pénale : format du sujet et barème dans `/exercice` et `/corriger`. Sources lues en local seulement (voir ces commandes).
 - **Documentation chiffrée** : `data/docs.chiffre.json` contient GPS, TACL, erreurs majeures, méthodologies et GPI, chiffrés en AES-GCM ; le mot de passe n'est **jamais** écrit dans le dépôt. Pour régénérer : `node outils/chiffrer_docs.mjs "mot de passe"`. L'onglet Documents permet de chercher dedans une fois le mot de passe saisi.
-- **Onglet Quizz** (100 % navigateur, sans Claude) : éléments matériels (GPI), composition des PV (GPS), articles TACL/GPS en QCM. Données chiffrées dans `docs.chiffre.json` (clé `quizz`), scores dans `localStorage`.
+- **Onglet Quizz** (100 % navigateur, sans Claude) : éléments matériels (GPI + `data/quizz_infractions.json`, public, rédigé d'après les codes), composition des PV (GPS), articles TACL/GPS en QCM. Données chiffrées dans `docs.chiffre.json` (clé `quizz`), scores dans `localStorage`.
 - **Formulaires PDF** : `formulaires/Formulaire_10x_a_remplir.pdf` (imprimés vierges). Pour une copie rendue en `"mode": "pdf"`, lire les PDF joints avec `python outils/lire_formulaire.py`.
 - **Ne jamais publier `_ancien/`** (documentation en diffusion restreinte ; exclu par `.gitignore`).
 - Articles : texte **en vigueur** du Code pénal (et des autres codes) sur Légifrance. En cas de doute, vérifier ; ne jamais inventer un article ou un alinéa.
