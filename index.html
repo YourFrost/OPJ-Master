@@ -516,6 +516,8 @@ async function exercice(id) {
   if (ep === "dps" && !copie.reponses.length) copie.reponses.push(nouvelleInfraction());
   if (ep === "pp" && Q.q1 && !copie.q1.length) copie.q1.push({ mis_en_cause: (Q.q1.mis_en_cause || []).join(", "), texte: "" });
   if (ep === "pp" && Q.q2 && !copie.q2.length) copie.q2.push({ type: "cadre", cadre_juridique: "" });
+  // Sans ces objets, la saisie des questions de cours (q3.<i>.texte) n'avait nulle part où s'enregistrer
+  if (ep === "pp") (Q.q3 || []).forEach((_, i) => { copie.q3[i] ||= { texte: "" }; });
   const lecture = sujet.statut === "rendu" || sujet.statut === "corrige";
   const dis = lecture ? "disabled" : "";
   let minuteur;
