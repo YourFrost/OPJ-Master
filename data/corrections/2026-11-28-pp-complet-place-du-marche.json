@@ -1,0 +1,41 @@
+{
+  "note": "1,25 / 20",
+  "bilan": "Bonne qualification et un déroulé d'enquête solide, mais le PV de TCMP oublie la mention « saisie, mise sous scellés et inscription sur l'IPAC » : c'est une erreur majeure, qui met à 0 tous les actes à partir du TCMP et enlève 10 points à la Q2. La Q3 n'a pas été traitée. Sans l'erreur majeure, tu aurais eu environ 11,5 / 20 : c'est la rigueur sur les mentions obligatoires qui fait la différence.",
+  "sections": [
+    { "titre": "Q1 – Vol avec violence ayant entraîné une ITT de 8 jours au plus (Rayan Dumont)", "statut": "partiel", "points": "3,5 / 4",
+      "commentaire": "Qualification exacte : délit, bon mis en cause, la circonstance aggravante est bien retenue et matérialisée (ITT de 5 jours), et les violences ne sont pas relevées à part. Il manque seulement « du Code pénal » après les articles 311-1 et 311-5, al. 1, 1° : élément légal incomplet, −0,5." },
+    { "titre": "Cadre d'enquête – Flagrance", "statut": "partiel", "points": "1,75 / 2",
+      "commentaire": "Bon cadre et bon cadre légal (16 à 19, 20, 21-1, 53 à 67), compétence juste. La justification doit donner les deux heures : la saisine (17 h 00, par le CORG et non par la victime) ET les faits (16 h 50). C'est cet écart de 10 minutes qui prouve la flagrance." },
+    { "titre": "Erreur majeure – TCMP : défaut de la mention saisie, scellés, IPAC", "statut": "faux", "points": "−10 sur la Q2",
+      "commentaire": "Dans « Corps du délit », le GPS impose la mention « (Présentation), saisie, mise sous scellés des pièces à conviction et inscription sur l'IPAC », même s'il n'y a finalement rien à saisir. Tu as écrit « Photographie, description de la scène ». Conséquence (liste des erreurs majeures) : 0 au TCMP et à tous les actes suivants, puis −10 sur la Q2, une seule fois. La Q2 tombe à 0 / 26." },
+    { "titre": "Procès-verbal de transport, constatations et mesures prises", "statut": "faux", "points": "0 / 3 (≈ 1,75 sans l'erreur majeure)",
+      "commentaire": "Bonnes situation à l'arrivée, information du PR, état des lieux et repérage de la caméra. À corriger : l'heure est celle de l'arrivée (17 h 15, pas 17 h 00) ; l'en-tête doit mentionner « assisté du gendarme Lima, APJ » ; le gel des lieux manque dans les mesures prises. Et surtout la mention IPAC (erreur majeure ci-dessus)." },
+    { "titre": "Procès-verbal d'audition de victime (Josiane Leroux)", "statut": "faux", "points": "0 / 2 (≈ 1,5 sans l'erreur majeure)",
+      "commentaire": "Droits, information du PR et remise du certificat médical : les trois mentions sensibles y sont. Il manque l'article 15-3 au cadre légal. Les déclarations ne sont pas reprises (« confirme les mêmes déclarations ») : reprends toujours l'essentiel de ce que déclare la personne entendue, car un correcteur sévère peut y voir un « défaut des déclarations », qui est une erreur majeure." },
+    { "titre": "Procès-verbal de réquisition à personne qualifiée (docteur Lemaire)", "statut": "faux", "points": "0 / 2 (≈ 2 sans l'erreur majeure)",
+      "commentaire": "PV complet : article 60, serment de la personne non inscrite et son annexion, ITT de 5 jours, annexion du rapport. Tu n'as pas demandé l'autorisation du PR, et c'est juste en flagrance." },
+    { "titre": "Procès-verbal de réquisition aux fins de remise d'informations (mairie)", "statut": "faux", "points": "−1 sur la Q2",
+      "commentaire": "Le sujet précisait de ne pas rédiger la réquisition à la mairie. Un acte sans rapport avec la question coûte −1 sur la Q2. De plus, tu y as mis l'exploitation des images, qui avait sa place dans le PV d'investigations." },
+    { "titre": "Procès-verbal d'investigations", "statut": "faux", "points": "0 / 1,5 (≈ 0,75 sans l'erreur majeure)",
+      "commentaire": "Articles 17 et 15-5 et habilitation : justes. Mais le sujet dit « vous exploitez, assisté du gendarme Lima » : le rédacteur est l'OPJ Alpha et non Lima. Le PV doit aussi contenir l'exploitation de la vidéoprotection (heure, scène, reconnaissance de Rayan Dumont), pas seulement le TAJ." },
+    { "titre": "Procès-verbal d'interpellation et de remise à l'OPJ", "statut": "faux", "points": "0 / 1,5 (≈ 1,25 sans l'erreur majeure)",
+      "commentaire": "« Sous le contrôle de l'OPJ », article 73, état physique, fouille, remise à 20 h 25 : bien. Précise le lieu (devant la gare) et les raisons de l'interpellation (personne identifiée sur la vidéoprotection, tenue conforme au signalement)." },
+    { "titre": "Procès-verbal de notification des droits et d'audition de personne gardée à vue", "statut": "faux", "points": "0 / 7 (≈ 6 sans l'erreur majeure)",
+      "commentaire": "Très bon PV. Durée de 14 h 50 avec un début fixé à 20 h 10 : c'est juste (art. 63, III du CPP), et le corrigé, qui indiquait 14 h 30, a été rectifié. Ajoute l'article 803-6 pour le document énonçant les droits, et cite les motifs de l'art. 62-2 par leur numéro : 1° investigations, et ici aussi 3° (preuves) et 4° (pressions sur la victime et le témoin). Ordre : ce PV commence à 20 h 30, il doit donc se placer avant la perquisition (20 h 45) et l'audition du témoin, et non après." },
+    { "titre": "Procès-verbal de perquisition", "statut": "faux", "points": "0 / 3,5 (≈ 3,5 sans l'erreur majeure)",
+      "commentaire": "Parfait sur le fond : présence constante de la personne, découvertes, présentation, saisie, scellés et IPAC, photographies, heure de fin. Tu n'as pas demandé l'assentiment exprès, et c'est juste en flagrance." },
+    { "titre": "Procès-verbal d'audition de témoin (Paul Henry)", "statut": "faux", "points": "0 / 1,5 (≈ 1 sans l'erreur majeure)",
+      "commentaire": "« Sous le contrôle de l'OPJ » est bien présent. Les déclarations doivent être reprises (signalement, chute de la victime, fuite vers la gare), pas seulement « confirme ses déclarations »." },
+    { "titre": "Procès-verbal de bris de scellé et restitution", "statut": "faux", "points": "0 / 2 (≈ 1,75 sans l'erreur majeure)",
+      "commentaire": "Article 41-4, autorisation du PR, propriété non contestée, restitution et émargement : bien. Il manque l'heure (10 h 00)." },
+    { "titre": "Q3 – Questions de cours", "statut": "faux", "points": "0 / 10",
+      "commentaire": "Non traitée. Garde-toi au moins 30 minutes pour la Q3 : 10 points sur 40, c'est beaucoup. Même une réponse courte (règle + article + « en l'espèce ») rapporte des points. Revois la question 1 (art. 63-1 du CPP) et la question 2 (art. 53 du CPP) dans le corrigé." },
+    { "titre": "Forme", "statut": "partiel", "points": "−0,5",
+      "commentaire": "Quelques fautes : « convoquez » (convoqués), « soupçonner » (soupçonné), « préjudice subit » (subi), « afin de procédé » (procéder), « rie de la Fare » (rue de la Gare). Relis-toi pendant les 5 dernières minutes." }
+  ],
+  "conseils": [
+    "Apprends par cœur les mentions qui valent une erreur majeure : pour le TCMP et la perquisition, « (présentation), saisie, mise sous scellés des pièces à conviction et inscription sur l'IPAC » doit figurer à chaque fois, même s'il n'y a rien à saisir. Utilise le jeu « Composition des PV » de l'onglet Quizz pour t'entraîner.",
+    "Gère ton temps : sur 4 heures, prévois environ 15 minutes pour la Q1, 2 h 45 pour la Q2 et au moins 30 minutes pour la Q3. Ne rédige que les PV demandés : la réquisition à la mairie t'a coûté du temps et un point.",
+    "Place chaque PV à l'heure où l'acte commence (la garde à vue à 20 h 30, avant la perquisition), et reprends toujours les déclarations dans les auditions."
+  ]
+}
