@@ -1,0 +1,32 @@
+{
+ "id": "2026-12-01-u-recette",
+ "epreuve": "dps",
+ "titre": "Sandrine et la recette du magasin",
+ "type": "unitaire",
+ "nb_min": 1,
+ "nb_max": 1,
+ "cree_le": "2026-12-01",
+ "theme": "Sandrine, âgée de quarante et un ans, est vendeuse salariée depuis six ans au magasin de prêt-à-porter « Mode et Vous », situé rue de la République à Mont. Le gérant, Philippe, âgé de cinquante-huit ans, lui a confié les clés du magasin et la charge de la caisse.\n\nSon contrat de travail précise qu'à chaque fermeture elle doit compter la recette, la placer dans une pochette scellée au nom du magasin et la déposer le soir même dans le coffre de nuit de l'agence bancaire du magasin, située à deux rues de là. Sandrine signe chaque soir un bordereau indiquant le montant de la recette remise à son nom.\n\nLe mois dernier, Philippe a aussi autorisé Sandrine à emprunter la camionnette du magasin un samedi pour son déménagement. Elle l'a rendue le dimanche soir, le plein fait.\n\nDu 2 au 14 novembre 2026, Philippe est en congés. Le 16 novembre, en recevant le relevé bancaire, il constate qu'aucun dépôt n'a été crédité pour les journées des 9, 10 et 12 novembre. Les bordereaux signés par Sandrine pour ces trois jours mentionnent pourtant des recettes de 780, 920 et 640 euros, soit 2 340 euros.\n\nInterrogée par Philippe, Sandrine fond en larmes : « Je n'ai jamais déposé ces trois pochettes. J'ai pris l'argent pour payer mon loyer et mes crédits, j'étais menacée d'expulsion. Je savais très bien que cet argent n'était pas à moi. Je comptais tout rembourser avant votre retour, mais je n'ai pas réussi. »\n\nLe 17 novembre 2026, Philippe dépose plainte au nom du magasin à la brigade de gendarmerie de Mont. Il remet aux enquêteurs une copie du contrat de travail de Sandrine, les trois bordereaux signés et le relevé bancaire.",
+ "corrige": [
+  {
+   "mis_en_cause": "Sandrine",
+   "infraction": "Abus de confiance",
+   "qualification": "Délit",
+   "element_legal": "Art. 314-1 du Code pénal",
+   "elements_materiels": [
+    { "element": "Un détournement", "justification": "Sandrine ne dépose pas les recettes des 9, 10 et 12 novembre et utilise l'argent pour payer son loyer et ses crédits : elle se comporte en propriétaire des fonds." },
+    { "element": "Portant sur des fonds, valeurs ou un bien quelconque", "justification": "Les recettes en numéraire du magasin : 780, 920 et 640 euros, soit 2 340 euros." },
+    { "element": "Remis à l'auteur et acceptés par lui", "justification": "Le gérant lui a confié la caisse et la charge de la recette ; elle signe chaque soir un bordereau mentionnant le montant remis à son nom." },
+    { "element": "À charge de les rendre, de les représenter ou d'en faire un usage déterminé", "justification": "Son contrat de travail l'oblige à déposer la recette le soir même au coffre de nuit de la banque du magasin." },
+    { "element": "Au préjudice d'autrui", "justification": "Le magasin « Mode et Vous » est privé de 2 340 euros ; le gérant porte plainte au nom du magasin." }
+   ],
+   "element_moral": { "type": "Infraction intentionnelle", "justification": "Sandrine déclare : « Je savais très bien que cet argent n'était pas à moi. » Elle détourne les fonds en connaissance de cause. Son intention de rembourser plus tard ne fait pas disparaître l'infraction, et le mobile (loyer, menace d'expulsion) est indifférent." }
+  }
+ ],
+ "pieges": [
+  "Pas de vol (art. 311-1) : il n'y a pas de soustraction. L'argent a été volontairement remis à Sandrine dans le cadre de son travail, avec une obligation de dépôt : c'est le détournement après la remise qui caractérise l'abus de confiance.",
+  "Pas d'escroquerie (art. 313-1) : Sandrine n'a usé d'aucune manœuvre frauduleuse pour obtenir la remise des fonds ; les bordereaux sont signés au moment de la remise, sans mensonge sur le montant.",
+  "L'emprunt de la camionnette, autorisé par le gérant et restituée, n'est pas une infraction.",
+  "L'intention de rembourser et l'état de nécessité financière (dettes, loyer) n'excluent ni l'élément moral ni l'infraction."
+ ]
+}
